@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GoalOrElse · Hit your goal, or else.</title>
+  <meta name="description" content="Set a goal, lock an embarrassing stake, invite friends as witnesses. Miss the deadline and one of them gets it." />
+  <meta property="og:title" content="GoalOrElse · Hit your goal, or else." />
+  <meta property="og:description" content="Set a goal, lock an embarrassing stake, invite friends as witnesses." />
+  <meta property="og:image" content="https://nicolas7fernandez-lgtm.github.io/goalorelse/img/coach.png" />
+  <link rel="icon" href="img/favicon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<main>
+  <a class="brand" href="./"><img src="img/icon.png" alt="" />GoalOrElse</a>
+  <img class="hero" src="img/devil.png" alt="Goalie, the GoalOrElse coach" />
+  <h1 class="center" data-en="Hit your goal.<br>Or else." data-es="Cumplí tu meta.<br>O si no…">Hit your goal.<br>Or else.</h1>
+  <p class="center muted" data-en="Set a goal and a deadline. Lock an embarrassing photo or message. Invite friends as witnesses. Prove it with a photo, or one of them gets your stake."
+     data-es="Elegí una meta y una fecha. Guardá una foto o mensaje vergonzoso. Invitá amigos como testigos. Demostralo con una foto, o uno de ellos recibe tu apuesta.">Set a goal and a deadline. Lock an embarrassing photo or message. Invite friends as witnesses. Prove it with a photo, or one of them gets your stake.</p>
+
+  <div class="card alt">
+    <ol class="steps">
+      <li data-en="🎯 Pick a goal: lose weight, paint the room, run 5K…" data-es="🎯 Elegí una meta: bajar de peso, pintar el cuarto, correr 5K…">🎯 Pick a goal: lose weight, paint the room, run 5K…</li>
+      <li data-en="🙈 Lock a cringe stake. It’s sealed, even you can’t peek." data-es="🙈 Guardá una apuesta vergonzosa. Queda sellada, ni vos la ves.">🙈 Lock a cringe stake. It’s sealed, even you can’t peek.</li>
+      <li data-en="👀 Friends accept to be witnesses on WhatsApp." data-es="👀 Tus amigos aceptan ser testigos por WhatsApp.">👀 Friends accept to be witnesses on WhatsApp.</li>
+      <li data-en="📸 Snap proof. AI judges it. Make it and the stake is deleted." data-es="📸 Sacá la prueba. La IA la juzga. Si cumplís, la apuesta se borra.">📸 Snap proof. AI judges it. Make it and the stake is deleted.</li>
+    </ol>
+  </div>
+
+  <div class="card center">
+    <span class="pill" data-en="Coming soon to the App Store" data-es="Muy pronto en la App Store">Coming soon to the App Store</span>
+  </div>
+
+  <footer>
+    <a href="privacy/" data-en="Privacy" data-es="Privacidad">Privacy</a><a href="terms/" data-en="Terms" data-es="Términos">Terms</a>
+    <p class="small">© Rebel Labz</p>
+  </footer>
+</main>
+<script>
+  if ((navigator.language || '').toLowerCase().indexOf('es') === 0) {
+    document.documentElement.lang = 'es';
+    document.querySelectorAll('[data-es]').forEach(function (el) { el.innerHTML = el.getAttribute('data-es'); });
+  }
+</script>
+</body>
+</html>

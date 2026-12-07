@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Be a witness · GoalOrElse</title>
+  <meta property="og:title" content="You've been called as a witness 👀" />
+  <meta property="og:description" content="A friend made a pact on GoalOrElse. Accept to keep them honest." />
+  <meta property="og:image" content="https://nicolas7fernandez-lgtm.github.io/goalorelse/img/binoculars.png" />
+  <link rel="icon" href="../img/favicon.png" />
+  <link rel="stylesheet" href="../style.css" />
+  <script src="../config.js"></script>
+</head>
+<body>
+<main>
+  <a class="brand" href="../"><img src="../img/icon.png" alt="" />GoalOrElse</a>
+
+  <div id="loading" class="center muted" style="padding:80px 0">…</div>
+
+  <!-- Bad / missing link -->
+  <section id="v-invalid" hidden class="center">
+    <img class="hero" src="../img/sad.png" alt="" />
+    <h1 data-t="invalidTitle"></h1>
+    <p class="muted" data-t="invalidBody"></p>
+  </section>
+
+  <!-- Valid link -->
+  <section id="v-pact" hidden>
+    <img id="hero" class="hero" src="../img/binoculars.png" alt="Goalie" />
+    <h1 id="headline" class="center"></h1>
+    <div class="card">
+      <div class="goal">
+        <div class="emoji" id="emoji"></div>
+        <div>
+          <div class="title" id="goal"></div>
+          <div class="muted small" id="deadline"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invited: accept form -->
+    <div id="s-invited" hidden>
+      <div class="card alt">
+        <p><b data-t="howTitle"></b></p>
+        <ol class="steps">
+          <li data-t="how1"></li>
+          <li data-t="how2"></li>
+          <li data-t="how3"></li>
+        </ol>
+      </div>
+      <form id="accept-form" novalidate>
+        <label for="email" data-t="emailLabel"></label>
+        <input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" required />
+        <label class="check"><input id="consent" type="checkbox" required /><span id="consent-text"></span></label>
+        <p id="err" class="error" role="alert"></p>
+        <button class="btn" id="accept-btn" type="submit" data-t="accept"></button>
+      </form>
+      <button class="link-btn" id="decline-btn" type="button" data-t="decline"></button>
+    </div>
+
+    <!-- Accepted -->
+    <div id="s-accepted" hidden class="center">
+      <div class="card yellow"><p style="margin:0" id="accepted-body"></p></div>
+    </div>
+
+    <!-- Declined -->
+    <div id="s-declined" hidden class="center">
+      <div class="card"><p style="margin:0" data-t="declinedBody"></p></div>
+      <button class="btn secondary" id="undo-btn" type="button" data-t="changeMind"></button>
+    </div>
+
+    <!-- Opted out -->
+    <div id="s-optedout" hidden class="center">
+      <div class="card"><p style="margin:0" data-t="optedOutBody"></p></div>
+    </div>
+
+    <!-- Pact over -->
+    <div id="s-closed" hidden class="center">
+      <div class="card"><p style="margin:0" id="closed-body"></p></div>
+    </div>
+
+    <button class="link-btn" id="optout-btn" type="button" data-t="optout"></button>
+
+    <div class="card center" style="margin-top:28px">
+      <p><b data-t="ctaTitle"></b></p>
+      <a class="btn secondary" href="../" data-t="cta"></a>
+    </div>
+  </section>
+
+  <footer>
+    <a href="../privacy/" data-t="privacy"></a><a href="../terms/" data-t="terms"></a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var C = window.GOE_CONFIG;
+  var FN = C.supabaseUrl + '/functions/v1/witness';
+  var STR = {
+    en: {
+      invalidTitle: 'This link doesn’t work',
+      invalidBody: 'It may be incomplete or the pact was deleted. Ask your friend to send it again.',
+      headline: function (n) { return n + ' made a pact and called you as a witness 👀'; },
+      friend: 'Your friend',
+      by: function (d) { return 'Deadline: ' + d; },
+      howTitle: 'What being a witness means',
+      how1: 'They locked an embarrassing photo or message (the “stake”) inside the app.',
+      how2: 'If they reach the goal, the stake is deleted and nobody sees it.',
+      how3: 'If they fail, it’s delivered to one random witness by email. Could be you 😈',
+      emailLabel: 'Your email (only used for this pact)',
+      consent: 'I’m 17 or older and I agree to get emails about this pact, possibly including the stake. ',
+      termsLink: 'Terms',
+      accept: 'I’m in, I’ll be a witness',
+      decline: 'No thanks',
+      badEmail: 'That email doesn’t look right.',
+      needConsent: 'Tick the box to continue.',
+      network: 'Couldn’t connect. Check your internet and try again.',
+      generic: 'Something went wrong. Try again in a minute.',
+      acceptedBody: function (n) { return 'You’re a witness ✅ ' + n + ' is on the hook now. We’ll email you only if something happens.'; },
+      declinedBody: 'You declined. No messages will be sent to you about this pact.',
+      changeMind: 'Changed my mind, I’ll witness',
+      optedOutBody: 'Done. You won’t get any messages from GoalOrElse about this pact.',
+      optout: 'Stop all messages about this pact',
+      confirmOptout: 'Stop all messages about this pact? You won’t be a witness anymore.',
+      closed: { passed: 'They made it 🎉 The stake was deleted.', failed: 'This pact is over.', delivered: 'This pact is over. The stake was delivered.' },
+      ctaTitle: 'Got a goal you keep putting off?',
+      cta: 'Make your own pact →',
+      privacy: 'Privacy', terms: 'Terms',
+      locale: 'en-US'
+    },
+    es: {
+      invalidTitle: 'Este link no funciona',
+      invalidBody: 'Puede estar incompleto o el pacto se borró. Pedile a tu amigo que te lo mande de nuevo.',
+      headline: function (n) { return n + ' hizo un pacto y te eligió como testigo 👀'; },
+      friend: 'Tu amigo',
+      by: function (d) { return 'Fecha límite: ' + d; },
+      howTitle: 'Qué significa ser testigo',
+      how1: 'Guardó una foto o mensaje vergonzoso (la “apuesta”) dentro de la app.',
+      how2: 'Si cumple la meta, la apuesta se borra y nadie la ve.',
+      how3: 'Si no cumple, se le entrega por email a un testigo al azar. Podés ser vos 😈',
+      emailLabel: 'Tu email (solo para este pacto)',
+      consent: 'Tengo 17 años o más y acepto recibir emails sobre este pacto, que pueden incluir la apuesta. ',
+      termsLink: 'Términos',
+      accept: 'Me sumo como testigo',
+      decline: 'No, gracias',
+      badEmail: 'Ese email no parece válido.',
+      needConsent: 'Marcá la casilla para seguir.',
+      network: 'No se pudo conectar. Revisá tu internet y probá de nuevo.',
+      generic: 'Algo falló. Probá de nuevo en un minuto.',
+      acceptedBody: function (n) { return 'Sos testigo ✅ ' + n + ' ya no tiene excusas. Te escribimos solo si pasa algo.'; },
+      declinedBody: 'Rechazaste. No vas a recibir mensajes sobre este pacto.',
+      changeMind: 'Cambié de idea, me sumo',
+      optedOutBody: 'Listo. No vas a recibir más mensajes de GoalOrElse sobre este pacto.',
+      optout: 'No quiero recibir mensajes de este pacto',
+      confirmOptout: '¿Dejar de recibir mensajes de este pacto? Ya no vas a ser testigo.',
+      closed: { passed: 'Lo logró 🎉 La apuesta se borró.', failed: 'Este pacto terminó.', delivered: 'Este pacto terminó. La apuesta fue entregada.' },
+      ctaTitle: '¿Tenés una meta que venís postergando?',
+      cta: 'Hacé tu propio pacto →',
+      privacy: 'Privacidad', terms: 'Términos',
+      locale: 'es-AR'
+    }
+  };
+
+  var token = new URLSearchParams(location.search).get('t') || '';
+  var L = STR[(navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en'];
+  var data = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function applyStatic() {
+    document.documentElement.lang = L === STR.es ? 'es' : 'en';
+    document.querySelectorAll('[data-t]').forEach(function (el) {
+      var v = L[el.getAttribute('data-t')];
+      if (typeof v === 'string') el.textContent = v;
+    });
+    var ct = $('consent-text');
+    ct.textContent = L.consent;
+    var a = document.createElement('a');
+    a.href = '../terms/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = L.termsLink;
+    ct.appendChild(a);
+  }
+
+  function show(id) {
+    $('loading').hidden = true;
+    ['v-invalid', 'v-pact'].forEach(function (v) { $(v).hidden = v !== id; });
+  }
+
+  function render() {
+    show('v-pact');
+    var name = (data.owner && data.owner.firstName) || L.friend;
+    $('headline').textContent = L.headline(name);
+    $('emoji').textContent = data.pact.emoji || '🎯';
+    $('goal').textContent = data.pact.goal;
+    var d = new Date(data.pact.deadline);
+    $('deadline').textContent = L.by(d.toLocaleDateString(L.locale, { day: 'numeric', month: 'long', year: 'numeric' }));
+
+    var open = data.pact.status === 'pending' || data.pact.status === 'armed';
+    var w = data.witness.status;
+    var state = !open ? 'closed' : w === 'accepted' ? 'accepted' : w === 'declined' ? 'declined' : w === 'opted_out' ? 'optedout' : 'invited';
+    ['invited', 'accepted', 'declined', 'optedout', 'closed'].forEach(function (s) { $('s-' + s).hidden = s !== state; });
+    $('optout-btn').hidden = state === 'optedout';
+    $('hero').src = '../img/' + (state === 'accepted' ? 'party' : state === 'closed' && data.pact.status === 'passed' ? 'cheer' : state === 'invited' ? 'binoculars' : 'coach') + '.png';
+    if (state === 'accepted') $('accepted-body').textContent = L.acceptedBody(name);
+    if (state === 'closed') $('closed-body').textContent = L.closed[data.pact.status] || L.closed.failed;
+  }
+
+  function call(method, body) {
+    var opts = { method: method, headers: { apikey: C.supabaseKey } };
+    if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+    var url = method === 'GET' ? FN + '?t=' + encodeURIComponent(token) : FN;
+    return fetch(url, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+    });
+  }
+
+  function act(action, extra, btn) {
+    $('err').textContent = '';
+    if (btn) btn.disabled = true;
+    var payload = Object.assign({ t: token, action: action }, extra || {});
+    return call('POST', payload).then(function (res) {
+      if (res.ok) { data = res.body; render(); return; }
+      var e = res.body && res.body.error;
+      if (e === 'invalid_link') { show('v-invalid'); return; }
+      $('err').textContent = e === 'invalid_email' ? L.badEmail : L.generic;
+    }).catch(function () {
+      $('err').textContent = L.network;
+    }).then(function () { if (btn) btn.disabled = false; });
+  }
+
+  applyStatic();
+
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) { show('v-invalid'); return; }
+
+  call('GET').then(function (res) {
+    if (!res.ok) { show('v-invalid'); return; }
+    data = res.body;
+    // The pact text is in the owner's language, so the page follows it.
+    if (data.lang && STR[data.lang]) L = STR[data.lang];
+    applyStatic();
+    render();
+  }).catch(function () {
+    show('v-invalid');
+    $('v-invalid').querySelector('p').textContent = L.network;
+  });
+
+  $('accept-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = $('email').value.trim();
+    if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/.test(email)) { $('err').textContent = L.badEmail; return; }
+    if (!$('consent').checked) { $('err').textContent = L.needConsent; return; }
+    act('accept', { email: email }, $('accept-btn'));
+  });
+  $('decline-btn').addEventListener('click', function () { act('decline', null, this); });
+  $('undo-btn').addEventListener('click', function () {
+    ['invited', 'declined'].forEach(function (s) { $('s-' + s).hidden = s !== 'invited'; });
+  });
+  $('optout-btn').addEventListener('click', function () {
+    if (confirm(L.confirmOptout)) act('optout', null, this);
+  });
+})();
+</script>
+</body>
+</html>
